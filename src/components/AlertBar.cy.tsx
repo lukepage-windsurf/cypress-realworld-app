@@ -1,3 +1,4 @@
+import * as React from "react";
 import { startCase } from "lodash";
 import { interpret } from "xstate";
 import AlertBar from "./AlertBar";
