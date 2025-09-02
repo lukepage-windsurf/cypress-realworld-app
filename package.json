@@ -103,6 +103,7 @@
     "dotenv": "16.0.0",
     "eslint": "^9.30.1",
     "eslint-plugin-cypress": "^5.1.0",
+    "eslint-plugin-react": "^7.35.0",
     "express": "4.20.0",
     "express-jwt": "6.1.2",
     "express-paginate": "1.0.2",
@@ -150,15 +151,14 @@
     "predev:cognito:ci": "yarn copy:mock:awsexports && yarn copy:mock:awsexportses5",
     "copy:mock:awsexports": "ncp scripts/mock-aws-exports.js src/aws-exports.js",
     "copy:mock:awsexportses5": "ncp scripts/mock-aws-exports-es5.js aws-exports-es5.js",
-    "build:aws-exports-es5": "cross-env tsc --skipLibCheck --allowJs --lib 'es5' --module 'commonjs' --target 'es5' --moduleResolution 'node' --outDir . src/aws-exports.js; mv aws-exports.js aws-exports-es5.js",
+    "build:aws-exports-es5": "cross-env node -e \"const fs = require('fs'); const content = fs.readFileSync('src/aws-exports.js', 'utf8'); fs.writeFileSync('aws-exports-es5.js', content);\"",
     "start": "cross-env NODE_ENV=development concurrently yarn:start:react yarn:start:api",
     "start:ci": "cross-env NODE_ENV=test concurrently yarn:start:react:proxy-server yarn:start:api",
     "prestart:ci": "yarn predev:cognito:ci",
     "start:react": "vite",
     "start:empty": "cross-env NODE_ENV=development EMPTY_SEED=true concurrently yarn:start:react yarn:start:api:watch",
-    "lint": "eslint && prettier --check \"**/**.{ts,js,tsx}\" \"*.{json,md,yml}\"",
+    "lint": "eslint && prettier --check \"**/**.{js,jsx}\" \"*.{json,md,yml}\"",
     "list:dev:users": "cat data/database.json | json -a users | json -a id username",
-    "types": "tsc --noEmit",
     "precypress:open": "yarn predev:cognito:ci",
     "cypress:open": "cypress open",
     "cypress:open:mobile": "cypress open --config '{\"e2e\":{\"viewportWidth\":375,\"viewportHeight\":667}}'",
@@ -171,12 +171,12 @@
     "test:unit": "vitest",
     "test:unit:ci": "vitest --run",
     "test:component:ci": "yarn cypress:run:component",
-    "start:api": "yarn tsnode --files backend/app.ts",
-    "start:api:watch": "nodemon --exec yarn tsnode --watch 'backend' backend/app.ts",
-    "start:react:proxy-server": "yarn tsnode scripts/testServer.ts",
-    "prettier": "prettier --write \"**/**.{ts,js,tsx}\" \"*.{json,md,yml}\"",
-    "tsnode": "nyc --silent ts-node -P tsconfig.tsnode.json",
-    "tsnode:not-instrumented": "ts-node -P tsconfig.tsnode.json",
+    "start:api": "yarn tsnode --files backend/app.js",
+    "start:api:watch": "nodemon --exec yarn tsnode --watch 'backend' backend/app.js",
+    "start:react:proxy-server": "yarn tsnode scripts/testServer.js",
+    "prettier": "prettier --write \"**/**.{js,jsx}\" \"*.{json,md,yml}\"",
+    "tsnode": "nyc --silent node",
+    "tsnode:not-instrumented": "node",
     "db:seed": "yarn tsnode scripts/generateSeedData",
     "predb:seed:dev": "yarn predev:cognito:ci",
     "db:seed:dev": "ncp ./data/database-seed.json ./data/database.json",
@@ -185,12 +185,11 @@
     "prestart": "yarn db:seed:dev",
     "predev": "yarn db:seed:dev",
     "prestart:empty": "yarn db:seed:empty",
-    "prebuild": "yarn types",
     "prebuild:ci": "yarn predev:cognito:ci",
     "build:ci": "cross-env CYPRESS_COVERAGE=true vite build",
     "build": "vite build",
-    "codesandbox:start:api": "yarn tsnode:not-instrumented --files backend/app.ts",
-    "codesandbox:start": "NODE_ENV=development TSC_COMPILE_ON_ERROR=true concurrently \"vite\" yarn:start:api:codesandbox",
+    "codesandbox:start:api": "yarn tsnode:not-instrumented --files backend/app.js",
+    "codesandbox:start": "NODE_ENV=development concurrently \"vite\" yarn:start:api:codesandbox",
     "postinstall": "husky install && patch-package"
   },
   "engines": {
@@ -198,7 +197,7 @@
   },
   "husky": {
     "hooks": {
-      "pre-push": "yarn types"
+      "pre-push": "yarn lint"
     }
   },
   "browserslist": {
@@ -223,7 +222,7 @@
   },
   "nyc": {
     "exclude": [
-      "src/models/*.ts"
+      "src/models/*.js"
     ],
     "reporter": [
       "html",

@@ -4,14 +4,14 @@ import { Switch, Route, Redirect } from "react-router-dom";
 import { useActor, useMachine } from "@xstate/react";
 import { CssBaseline } from "@mui/material";
 
-import { snackbarMachine } from "../machines/snackbarMachine";
-import { notificationsMachine } from "../machines/notificationsMachine";
-import { authService } from "../machines/authMachine";
-import AlertBar from "../components/AlertBar";
-import SignInForm from "../components/SignInForm";
-import SignUpForm from "../components/SignUpForm";
-import { bankAccountsMachine } from "../machines/bankAccountsMachine";
-import PrivateRoutesContainer from "./PrivateRoutesContainer";
+import { snackbarMachine } from "../machines/snackbarMachine.js";
+import { notificationsMachine } from "../machines/notificationsMachine.js";
+import { authService } from "../machines/authMachine.js";
+import AlertBar from "../components/AlertBar.jsx";
+import SignInForm from "../components/SignInForm.jsx";
+import SignUpForm from "../components/SignUpForm.jsx";
+import { bankAccountsMachine } from "../machines/bankAccountsMachine.js";
+import PrivateRoutesContainer from "./PrivateRoutesContainer.jsx";
 
 const PREFIX = "App";
 
@@ -25,19 +25,18 @@ const Root = styled("div")(({ theme }) => ({
   },
 }));
 
-// @ts-ignore
 if (window.Cypress) {
-  // Expose authService on window for Cypress
-  // @ts-ignore
   window.authService = authService;
 }
 
-const App: React.FC = () => {
+/**
+ * Main Application Component
+ * @returns {React.Component} The main app component
+ */
+const App = () => {
   const [authState] = useActor(authService);
   const [, , notificationsService] = useMachine(notificationsMachine);
-
   const [, , snackbarService] = useMachine(snackbarMachine);
-
   const [, , bankAccountsService] = useMachine(bankAccountsMachine);
 
   const isLoggedIn =

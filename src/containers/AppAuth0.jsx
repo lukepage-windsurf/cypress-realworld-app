@@ -1,15 +1,14 @@
-/* istanbul ignore next */
 import React, { useEffect } from "react";
 import { styled } from "@mui/material/styles";
 import { useActor, useMachine } from "@xstate/react";
 import { CssBaseline } from "@mui/material";
 
-import { snackbarMachine } from "../machines/snackbarMachine";
-import { notificationsMachine } from "../machines/notificationsMachine";
-import { authService } from "../machines/authMachine";
-import AlertBar from "../components/AlertBar";
-import { bankAccountsMachine } from "../machines/bankAccountsMachine";
-import PrivateRoutesContainer from "./PrivateRoutesContainer";
+import { snackbarMachine } from "../machines/snackbarMachine.js";
+import { notificationsMachine } from "../machines/notificationsMachine.js";
+import { authService } from "../machines/authMachine.js";
+import AlertBar from "../components/AlertBar.jsx";
+import { bankAccountsMachine } from "../machines/bankAccountsMachine.js";
+import PrivateRoutesContainer from "./PrivateRoutesContainer.jsx";
 import { useAuth0, withAuthenticationRequired } from "@auth0/auth0-react";
 
 const PREFIX = "appAuth0";
@@ -24,22 +23,20 @@ const Root = styled("div")(({ theme }) => ({
   },
 }));
 
-// @ts-ignore
 if (window.Cypress) {
-  // Expose authService on window for Cypress
-  // @ts-ignore
   window.authService = authService;
 }
 
-/* istanbul ignore next */
-const AppAuth0: React.FC = () => {
+/**
+ * Auth0 Application Component
+ * @returns {React.Component} The Auth0 app component
+ */
+const AppAuth0 = () => {
   const { isAuthenticated, user, getAccessTokenSilently } = useAuth0();
 
   const [authState] = useActor(authService);
   const [, , notificationsService] = useMachine(notificationsMachine);
-
   const [, , snackbarService] = useMachine(snackbarMachine);
-
   const [, , bankAccountsService] = useMachine(bankAccountsMachine);
 
   useEffect(() => {
