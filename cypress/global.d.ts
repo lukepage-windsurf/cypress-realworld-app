@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+/// <reference types="cypress/react" />
 
 declare namespace Cypress {
   import { authService } from "../src/machines/authMachine";
@@ -154,5 +155,25 @@ declare namespace Cypress {
      * Logs in to AWS Cognito Federated via cy.origin()
      */
     loginByCognito(username: string, password: string): Chainable<any>;
+
+    /**
+     * Mount React component for component testing
+     */
+    mount(component: React.ReactElement, options?: any): Chainable<any>;
+
+    /**
+     * Mount React component with providers for component testing
+     */
+    mountWithProviders(component: React.ReactElement): Chainable<any>;
+
+    /**
+     * Fill form fields with provided data
+     */
+    fillForm(formData: Record<string, string>): Chainable<any>;
+
+    /**
+     * Validate form error messages
+     */
+    validateFormErrors(expectedErrors: string[]): Chainable<any>;
   }
 }

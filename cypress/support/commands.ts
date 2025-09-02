@@ -386,3 +386,20 @@ Cypress.Commands.add("loginByGoogleApi", () => {
     });
   });
 });
+
+Cypress.Commands.add("mountWithProviders", (component) => {
+  cy.mount(component);
+});
+
+Cypress.Commands.add("fillForm", (formData) => {
+  Object.entries(formData).forEach(([field, value]) => {
+    cy.getBySel(field).clear();
+    cy.getBySel(field).type(value);
+  });
+});
+
+Cypress.Commands.add("validateFormErrors", (expectedErrors) => {
+  expectedErrors.forEach((error) => {
+    cy.contains(error).should("be.visible");
+  });
+});
